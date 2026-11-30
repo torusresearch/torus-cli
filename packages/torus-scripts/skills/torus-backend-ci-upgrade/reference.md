@@ -31,6 +31,7 @@ on:
 Then append this job to `jobs:` in `ci.yml`. Uses `scripts/changesetCheck.sh` from auth-service. The check needs no install.
 
 ```yaml
+jobs:
   changeset:
     # CI-only guard: a PR into master needs a .changeset/*.md entry unless every file it changes
     # is on the allowlist below (docs, CI, tests). Dependabot PRs and PRs with the skip-changeset

@@ -15,27 +15,32 @@ The entries are the changelog. Nobody runs `changeset version`.
 }
 ```
 
-## changeset.yml
+## changeset job (in ci.yml)
 
-Uses `scripts/changesetCheck.sh` from auth-service. The check needs no install.
+The check is a job in the repo's main CI workflow (`ci.yml`), not a standalone workflow. GitHub runs `pull_request` workflows from the workflow files in the PR branch, so a PR branch forked before a standalone `changeset.yml` existed never runs the check, and nothing requires a check that never starts: [auth-dashboard#83](https://github.com/Web3Auth/auth-dashboard/pull/83) merged with no changeset that way, and [auth-dashboard#95](https://github.com/Web3Auth/auth-dashboard/pull/95) fixed it by carrying the job in the Validate workflow. One workflow file also means one place to keep in sync.
+
+First add `labeled` and `unlabeled` to the `pull_request` trigger of `ci.yml`, so adding the `skip-changeset` label re-runs the job and clears a red check without a push:
 
 ```yaml
-name: changeset
-
-# A PR into master needs a changeset unless every file it changes is on the allowlist below (docs, CI, tests).
-# Dependabot PRs and PRs with the skip-changeset label need none.
 on:
   pull_request:
-    branches: [master]
+    # labeled/unlabeled re-run the changeset job so the skip-changeset label can clear a red check.
     types: [opened, synchronize, reopened, labeled, unlabeled]
+```
 
-permissions: {}
+Then append this job to `jobs:` in `ci.yml`. Uses `scripts/changesetCheck.sh` from auth-service. The check needs no install.
 
-jobs:
-  check:
-    # A repo that also publishes npm packages has changeset-release/* PRs; they consume entries and add none.
+```yaml
+  changeset:
+    # CI-only guard: a PR into master needs a .changeset/*.md entry unless every file it changes
+    # is on the allowlist below (docs, CI, tests). Dependabot PRs and PRs with the skip-changeset
+    # label need none. A repo that also publishes npm packages has changeset-release/* PRs; they
+    # consume entries and add none. GitHub runs pull_request workflows from the workflow files in
+    # the PR branch, so a branch forked before this job existed needs a rebase before the check runs.
     if: >-
-      !startsWith(github.head_ref, 'changeset-release/')
+      github.event_name == 'pull_request'
+      && github.base_ref == 'master'
+      && !startsWith(github.head_ref, 'changeset-release/')
       && github.event.pull_request.user.login != 'dependabot[bot]'
       && !contains(github.event.pull_request.labels.*.name, 'skip-changeset')
     runs-on: ubuntu-latest
@@ -56,6 +61,13 @@ jobs:
           # Allowlist: files that never change what ships. Every other file needs a changeset.
           NO_CHANGESET_PATHS: '^(\.github/|\.vscode/|docs/|test/|README\.md$|CHANGELOG\.md$)|(^|/)__tests__/|\.test\.([cm]?[jt]s|sh)$|(^|/)(changesetCheck|prdChangelog)\.sh$'
 ```
+
+Notes:
+
+- `github.event_name == 'pull_request'` skips the job when `deploy.yml` calls `ci.yml` on a push to `master`.
+- The job-level `permissions: contents: read` matters when `ci.yml` declares `permissions: {}` at the top level: without it, checkout cannot fetch the repo.
+- `github.base_ref == 'master'` replaces the standalone workflow's `branches: [master]` filter. When the repo also maintains `v<major>` branches, use `(github.base_ref == 'master' || startsWith(github.base_ref, 'v'))` instead. A branch filter on the `pull_request` trigger of `ci.yml` would filter every other job too, so the job carries it in the `if:`.
+- Do not also keep a standalone `changeset.yml`: the check would run twice.
 
 ## scripts/prdChangelog.sh
 

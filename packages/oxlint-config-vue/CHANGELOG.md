@@ -1,5 +1,13 @@
 # @toruslabs/oxlint-config-vue
 
+## 1.0.1
+
+### Patch Changes
+
+- 477ccf9: Require `oxlint-plugin-vize` `^0.812.0` in the Vue lint preset. Update the migration skill for the `vitest` version that `vite-plus@1.8.0` pins and for the new `vite` override spec.
+- Updated dependencies [31e4d8b]
+  - @toruslabs/oxlint-config-typescript@1.1.1
+
 ## 1.0.0
 
 ### Major Changes

@@ -292,7 +292,7 @@ describe("lint and format presets", () => {
       }
       const install = spawnSync(
         "npm",
-        ["install", "--ignore-scripts", "--no-audit", "--no-fund", "vite-plus@1.4.0", "typescript@7.0.2", "oxlint-plugin-vize@0.608.0", ...tarballs],
+        ["install", "--ignore-scripts", "--no-audit", "--no-fund", "vite-plus@1.8.0", "typescript@7.0.2", "oxlint-plugin-vize@0.812.0", ...tarballs],
         {
           cwd: fixtureDirectory,
           encoding: "utf8",

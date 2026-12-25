@@ -26,7 +26,7 @@
     "@types/node": "^26.6.6",
     "oxlint-plugin-vize": "^0.812.0",
     "oxlint-tailwindcss": "^1.17.2",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite-plus": "1.8.0"
   },
   "type": "module",
